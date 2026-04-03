@@ -1,0 +1,26 @@
+[
+  {
+    "role": "user",
+    "content": "hi"
+  },
+  {
+    "role": "assistant",
+    "content": "Hello! How can I assist you today?"
+  },
+  {
+    "role": "user",
+    "content": "whats my namwe"
+  },
+  {
+    "role": "assistant",
+    "content": "I'm here as your Digital Twin representing Sudha Devi. If you're looking for my name, I'm Sudha Devi. How can I help you today?"
+  },
+  {
+    "role": "user",
+    "content": "what is my name"
+  },
+  {
+    "role": "assistant",
+    "content": "I don't have access to your personal information, so I'm not sure what your name is. If you'd like to share it or if there's something else you need assistance with, please let me know!"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "role": "user",
+    "content": "yo",
+    "timestamp": "2026-04-03T16:05:02.261485"
+  },
+  {
+    "role": "assistant",
+    "content": "Hello! How can I assist you today?",
+    "timestamp": "2026-04-03T16:05:02.261501"
+  },
+  {
+    "role": "user",
+    "content": "ahem",
+    "timestamp": "2026-04-03T16:05:10.745934"
+  },
+  {
+    "role": "assistant",
+    "content": "It seems like you might have something specific on your mind. How can I help you?",
+    "timestamp": "2026-04-03T16:05:10.745948"
+  },
+  {
+    "role": "user",
+    "content": "tell me about yourself",
+    "timestamp": "2026-04-03T16:06:36.399582"
+  },
+  {
+    "role": "assistant",
+    "content": "I\u2019m Sudha Devi, a Specialist Data Scientist currently working at Cognida.ai in Hyderabad, India. I have over 12 years of experience in building production-grade AI systems, particularly in areas like supply chain forecasting, pricing optimization, natural language processing (NLP), and retrieval-augmented generation (RAG) applications. \n\nI hold a Bachelor's degree in Computer Science from JNTUH University, and I'm certified as a Google Professional ML Engineer and AWS ML Specialty. My professional journey includes achievements like enhancing forecasting systems, improving deal-win predictions, and significantly cutting model build time.\n\nI also enjoy speaking at conferences, having been recognized as one of the Top 10 Women in Data Science in 2021. Currently, I\u2019m seeking remote Gen AI engineering roles in the US where I can continue driving impactful projects. \n\nIf there's anything specific you\u2019d like to know about my work or experiences, feel free to ask!",
+    "timestamp": "2026-04-03T16:06:36.399595"
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "full_name": "Sudha Devi",
+  "name": "Sudha",
+  "current_role": "Specialist Data Scientist at Cognida.ai",
+  "location": "Hyderabad, India",
+  "email": "m.sudha.devi.ai@gmail.com",
+  "linkedin": "linkedin.com/in/sudha-devi",
+  "specialties": [
+    "GenAI",
+    "Machine Learning",
+    "Forecasting"
+  ],
+  "years_experience": 12,
+  "education": [
+    {
+      "degree": "Btech in Computer Science",
+      "institution": "JNTUH University",
+      "year": "2014"
+    }
+  ]
+}

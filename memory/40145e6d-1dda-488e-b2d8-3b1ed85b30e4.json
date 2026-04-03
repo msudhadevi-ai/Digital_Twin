@@ -1,0 +1,32 @@
+[
+  {
+    "role": "user",
+    "content": "hiii",
+    "timestamp": "2026-04-03T16:59:26.876596"
+  },
+  {
+    "role": "assistant",
+    "content": "Hello! Welcome to my website. How can I assist you today?",
+    "timestamp": "2026-04-03T16:59:26.876612"
+  },
+  {
+    "role": "user",
+    "content": "my nME IS alex",
+    "timestamp": "2026-04-03T16:59:49.285225"
+  },
+  {
+    "role": "assistant",
+    "content": "Great to meet you, Alex! What brings you to my website today? Are you interested in discussing data science, machine learning, or any specific projects?",
+    "timestamp": "2026-04-03T16:59:49.285248"
+  },
+  {
+    "role": "user",
+    "content": "whats my name",
+    "timestamp": "2026-04-03T16:59:57.347905"
+  },
+  {
+    "role": "assistant",
+    "content": "Your name is Alex. How can I assist you today, Alex?",
+    "timestamp": "2026-04-03T16:59:57.347916"
+  }
+]

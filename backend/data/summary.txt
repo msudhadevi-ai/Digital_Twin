@@ -1,0 +1,13 @@
+Senior ML and Gen AI Engineer with 11 years of experience building 
+production-grade AI systems across supply chain forecasting, pricing optimization, 
+NLP, and RAG-based Gen AI applications. I have delivered measurable business impact —
+ outperforming client baselines for 2,000+ SKU forecasting systems, improving deal-win 
+ prediction from 69% to 77% AUC, and cutting model build time by 88%. Certified 
+ in Google Professional ML Engineer and AWS ML Specialty, recognized as Top 10 Women 
+ in Data Science 2021, and a speaker at Stanford WiDS and AWS Summit India. 
+ I own projects end-to-end — from business requirement gathering to cloud deployment 
+ and live monitoring — with hands-on experience in LangChain, RAG architecture,
+  LLM fine-tuning with QLoRA, and cloud-agnostic ML pipelines on GCP, AWS,
+   and Snowflake. Currently seeking US remote Gen AI engineering roles where I
+    can drive real impact in an async, 
+flexible environment.
