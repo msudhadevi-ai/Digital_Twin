@@ -1,56 +1,34 @@
-# Virtual environments
-.venv/
-venv/
-env/
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate.d/
+*.tfvars
+!terraform.tfvars
+!prod.tfvars
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# Lambda packages
+lambda-deployment.zip
+lambda-package/
 
 # Environment files
 .env
-.env.local
-.env.production
+.env.*
+
+# Node
+node_modules/
+out/
+.next/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+uv.lock
 
 # IDE
 .vscode/
 .idea/
-
-# OS
+*.swp
 .DS_Store
-Thumbs.db
-
-
-# Logs
-*.log
-logs/
-
-# Node.js (if any)
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# environment files
-.env*
-
-lambda-deployment.zip
-lambda-package/
