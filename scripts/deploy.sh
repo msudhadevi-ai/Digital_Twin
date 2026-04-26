@@ -6,8 +6,23 @@ PROJECT_NAME=${2:-twin}
 
 echo "🚀 Deploying ${PROJECT_NAME} to ${ENVIRONMENT}..."
 
-# 1. Build Lambda package
+# Load environment variables from .env
 cd "$(dirname "$0")/.."        # project root
+if [ -f "backend/.env" ]; then
+  export $(grep -v '^#' backend/.env | xargs)
+  echo "✓ Loaded .env file"
+else
+  echo "❌ Error: backend/.env not found"
+  exit 1
+fi
+
+# Check for OpenAI API key
+if [ -z "$OPENAI_API_KEY" ]; then
+  echo "❌ Error: OPENAI_API_KEY not found in .env"
+  exit 1
+fi
+
+# 1. Build Lambda package
 echo "📦 Building Lambda package..."
 (cd backend && uv run deploy.py)
 
@@ -23,9 +38,9 @@ fi
 
 # Use prod.tfvars for production environment
 if [ "$ENVIRONMENT" = "prod" ]; then
-  TF_APPLY_CMD=(terraform apply -var-file=prod.tfvars -var="project_name=$PROJECT_NAME" -var="environment=$ENVIRONMENT" -auto-approve)
+  TF_APPLY_CMD=(terraform apply -var-file=prod.tfvars -var="project_name=$PROJECT_NAME" -var="environment=$ENVIRONMENT" -var="openai_api_key=$OPENAI_API_KEY" -var="create_cloudfront=false" -auto-approve)
 else
-  TF_APPLY_CMD=(terraform apply -var="project_name=$PROJECT_NAME" -var="environment=$ENVIRONMENT" -auto-approve)
+  TF_APPLY_CMD=(terraform apply -var="project_name=$PROJECT_NAME" -var="environment=$ENVIRONMENT" -var="openai_api_key=$OPENAI_API_KEY" -var="create_cloudfront=false" -auto-approve)
 fi
 
 echo "🎯 Applying Terraform..."

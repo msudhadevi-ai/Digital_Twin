@@ -9,6 +9,7 @@ import uuid
 from datetime import datetime
 import boto3
 from botocore.exceptions import ClientError
+from openai import OpenAI
 from context import prompt
 
 # Load environment variables
@@ -26,14 +27,27 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize Bedrock client - see Q42 on https://edwarddonner.com/faq if the Region gives you problems
-bedrock_client = boto3.client(
-    service_name="bedrock-runtime", 
-    region_name=os.getenv("DEFAULT_AWS_REGION", "ap-southeast-1")
-)
+# Provider selection: OpenAI is enabled by default, Bedrock is optional
+AI_PROVIDER = os.getenv("AI_PROVIDER", "openai").strip().lower()
+USE_OPENAI = AI_PROVIDER == "openai"
+USE_BEDROCK = AI_PROVIDER == "bedrock"
 
-# Bedrock model selection - see Q42 on https://edwarddonner.com/faq for more
-BEDROCK_MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "global.amazon.nova-2-lite-v1:0")
+# Initialize OpenAI client
+openai_client = OpenAI()
+
+# OpenAI model selection
+OPENAI_MODEL_ID = os.getenv("OPENAI_MODEL_ID", "gpt-4o-mini")
+
+# Bedrock model selection
+BEDROCK_MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "amazon.nova-lite-v1:0")
+DEFAULT_AWS_REGION = os.getenv("DEFAULT_AWS_REGION", "ap-southeast-1")
+
+# Initialize Bedrock client if Bedrock is enabled
+if USE_BEDROCK:
+    bedrock_client = boto3.client(
+        service_name="bedrock-runtime",
+        region_name=DEFAULT_AWS_REGION,
+    )
 
 # Memory storage configuration
 USE_S3 = os.getenv("USE_S3", "false").lower() == "true"
@@ -49,6 +63,7 @@ if USE_S3:
 class ChatRequest(BaseModel):
     message: str
     session_id: Optional[str] = None
+    provider: Optional[str] = None
 
 
 class ChatResponse(BaseModel):
@@ -103,54 +118,75 @@ def save_conversation(session_id: str, messages: List[Dict]):
             json.dump(messages, f, indent=2)
 
 
+def call_openai(conversation: List[Dict], user_message: str) -> str:
+    """Call OpenAI with conversation history"""
+
+    messages = [
+        {"role": "system", "content": prompt()}
+    ]
+
+    for msg in conversation[-50:]:
+        messages.append({
+            "role": msg["role"],
+            "content": msg["content"]
+        })
+
+    messages.append({"role": "user", "content": user_message})
+
+    try:
+        response = openai_client.chat.completions.create(
+            model=OPENAI_MODEL_ID,
+            messages=messages,
+            max_tokens=2000,
+            temperature=0.7,
+            top_p=0.9,
+        )
+
+        return response.choices[0].message.content
+
+    except Exception as e:
+        print(f"OpenAI error: {e}")
+        raise HTTPException(status_code=500, detail=f"OpenAI error: {str(e)}")
+
+
 def call_bedrock(conversation: List[Dict], user_message: str) -> str:
     """Call AWS Bedrock with conversation history"""
-    
-    # Build messages in Bedrock format
+
     messages = []
-    
-    # Add system prompt as first user message
-    # Or there's a better way to do this - pass in system=[{"text": prompt()}] to the converse call below
     messages.append({
-        "role": "user", 
+        "role": "user",
         "content": [{"text": f"System: {prompt()}"}]
     })
-    
-    # Add conversation history (limit to last 25 exchanges)
+
     for msg in conversation[-50:]:
         messages.append({
             "role": msg["role"],
             "content": [{"text": msg["content"]}]
         })
-    
-    # Add current user message
+
     messages.append({
         "role": "user",
         "content": [{"text": user_message}]
     })
-    
+
     try:
-        # Call Bedrock using the converse API
         response = bedrock_client.converse(
             modelId=BEDROCK_MODEL_ID,
             messages=messages,
             inferenceConfig={
                 "maxTokens": 2000,
                 "temperature": 0.7,
-                "topP": 0.9
-            }
+                "topP": 0.9,
+            },
         )
-        
-        # Extract the response text
         return response["output"]["message"]["content"][0]["text"]
-        
+
     except ClientError as e:
-        error_code = e.response['Error']['Code']
-        if error_code == 'ValidationException':
-            # Handle message format issues
+        error_code = e.response["Error"]["Code"]
+        if error_code == "ValidationException":
             print(f"Bedrock validation error: {e}")
             raise HTTPException(status_code=400, detail="Invalid message format for Bedrock")
-        elif error_code == 'AccessDeniedException':
+        elif error_code == "AccessDeniedException":
             print(f"Bedrock access denied: {e}")
             raise HTTPException(status_code=403, detail="Access denied to Bedrock model")
         else:
@@ -161,19 +197,21 @@ def call_bedrock(conversation: List[Dict], user_message: str) -> str:
 @app.get("/")
 async def root():
     return {
-        "message": "AI Digital Twin API (Powered by AWS Bedrock)",
+        "message": f"AI Digital Twin API (Powered by {AI_PROVIDER.capitalize()})",
         "memory_enabled": True,
         "storage": "S3" if USE_S3 else "local",
-        "ai_model": BEDROCK_MODEL_ID
+        "ai_provider": AI_PROVIDER,
+        "ai_model": OPENAI_MODEL_ID if USE_OPENAI else BEDROCK_MODEL_ID,
     }
 
 
 @app.get("/health")
 async def health_check():
     return {
-        "status": "healthy", 
+        "status": "healthy",
         "use_s3": USE_S3,
-        "bedrock_model": BEDROCK_MODEL_ID
+        "ai_provider": AI_PROVIDER,
+        "ai_model": OPENAI_MODEL_ID if USE_OPENAI else BEDROCK_MODEL_ID,
     }
 
 
@@ -186,8 +224,17 @@ async def chat(request: ChatRequest):
         # Load conversation history
         conversation = load_conversation(session_id)
 
-        # Call Bedrock for response
-        assistant_response = call_bedrock(conversation, request.message)
+        # Determine provider: request-level override or configured default
+        provider = (request.provider or AI_PROVIDER or "openai").strip().lower()
+        if provider not in {"openai", "bedrock"}:
+            raise HTTPException(status_code=400, detail="Unsupported provider. Use 'openai' or 'bedrock'.")
+
+        if provider == "bedrock":
+            if not USE_BEDROCK:
+                raise HTTPException(status_code=503, detail="Bedrock is not enabled in this backend. Set AI_PROVIDER=bedrock to enable it.")
+            assistant_response = call_bedrock(conversation, request.message)
+        else:
+            assistant_response = call_openai(conversation, request.message)
 
         # Update conversation history
         conversation.append(
@@ -222,20 +269,17 @@ async def get_conversation(session_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
         
-@app.get("/test-bedrock")
-async def test_bedrock():
+@app.get("/test-openai")
+async def test_openai():
     try:
-        response = bedrock_client.converse(
-            modelId=BEDROCK_MODEL_ID,
+        response = openai_client.chat.completions.create(
+            model=OPENAI_MODEL_ID,
             messages=[
-                {
-                    "role": "user",
-                    "content": [{"type": "text", "text": "Say hello"}]
-                }
+                {"role": "user", "content": "Say hello"}
             ],
-            inferenceConfig={"maxTokens": 100}
+            max_tokens=100,
         )
-        return {"success": True, "response": response["output"]["message"]["content"][0]["text"]}
+        return {"success": True, "response": response.choices[0].message.content}
     except Exception as e:
         return {"success": False, "error": str(e)}
 

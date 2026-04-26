@@ -39,8 +39,11 @@ export default function Twin() {
         setInput('');
         setIsLoading(true);
 
+        const isLocalhost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || (isLocalhost ? 'http://127.0.0.1:8001' : 'https://w3vv57nj83.execute-api.ap-southeast-1.amazonaws.com');
+
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/chat`, {
+            const response = await fetch(`${apiUrl}/chat`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
